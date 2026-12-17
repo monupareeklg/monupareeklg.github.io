@@ -1,44 +1,42 @@
 [
     {
-        "companyName": "MemeChat Pvt Ltd",
+        "companyName": "MemeChat",
         "companyLogo": "memechat.png",
-        "position": "Full Stack Developer (Backend Focus)",
-        "duration": "Full Time | 09/2025 - Present",
+        "position": "Backend Engineer",
+        "duration": "Full Time | 09/2025 - 11/2026",
         "description": [
-            "Contributing to the development and optimization of MemeChat’s core backend systems built on Python and FastAPI.",
-            "Working on existing microservice architecture to improve performance, scalability, and fault tolerance.",
-            "Implementing efficient asynchronous task handling and communication through RabbitMQ.",
-            "Managing and optimizing MySQL databases for large-scale user and content data.",
-            "Collaborating with cross-functional teams to deliver high-quality backend features that support product growth and stability."
+            "Built backend services in Python and FastAPI, packaged with Docker and deployed on AWS ECS.",
+            "Moved long-running jobs off the request path onto RabbitMQ queues, which cut request blocking time by 15%.",
+            "Designed ClickHouse schemas for analytics queries. Aggregations over about 2 million events a day return in under a second.",
+            "Built the pipelines that roll raw event data up into product and business reports."
         ],
-        "skills": [
-            "Python",
-            "FastAPI",
-            "RabbitMQ",
-            "MySQL",
-            "Microservices",
-            "Docker",
-            "Redis"
-        ]
+        "skills": ["Python", "FastAPI", "RabbitMQ", "ClickHouse", "Docker", "AWS ECS"]
     },
     {
         "companyName": "Technoloader Pvt Ltd",
         "companyLogo": "technoloader.png",
-        "position": "Team Lead",
-        "duration": "Full Time | 07/2020 - 09/2025",
+        "position": "Team Lead, Backend Engineering",
+        "duration": "Full Time | 07/2021 - 09/2025",
         "description": [
-            "Lead a team of 10+ developers to build and maintain the company's flagship product, a comprehensive platform for managing and analyzing data in the financial services industry.",
-            "Developed and maintained a custom CMS for the company's website, allowing for easy updates and management of content.",
-            "Collaborated with the design team to create a user-friendly interface for the company's platform, ensuring a seamless user experience."
+            "Led backend for a spot-trading crypto exchange with thousands of concurrent users: Node.js REST APIs plus a separate WebSocket server for live orders and market data.",
+            "Wrote the matching engine on MySQL and Redis Pub/Sub. It handles order execution, fills and trade settlement.",
+            "Designed a multi-asset trading platform (crypto, forex, equity, futures) as microservices on Node.js, Kafka, Redis and MySQL, handling thousands of orders per second. It includes copy trading, P&amp;L dashboards and margin and risk modules.",
+            "Built wallet services with blockchain node integration: address generation, deposits, withdrawals and fee tracking.",
+            "Built the KYC/AML flow in Python and FastAPI, with automated verification plus manual review, and an admin panel for user management and risk monitoring.",
+            "Connected a third-party liquidity provider and a PrimeXM FX feed that streams live bid and ask prices.",
+            "Mentored 5 junior developers, set code review standards and introduced CI/CD pipelines."
         ],
-        "skills": [
-            "React",
-            "Node.js",
-            "MongoDB",
-            "MySQL",
-            "Firebase",
-            "Docker",
-            "Kubernetes"
-        ]
+        "skills": ["Node.js", "Kafka", "Redis", "MySQL", "WebSockets", "Python", "FastAPI", "FIX", "CI/CD"]
+    },
+    {
+        "companyName": "Variable Soft",
+        "companyLogo": "",
+        "position": "Linux Server Administrator",
+        "duration": "Full Time | 05/2020 - 07/2021",
+        "description": [
+            "Administered the company Linux network, including mail and internal communication systems.",
+            "Maintained platform and application infrastructure and ran disaster recovery to restore service after major outages."
+        ],
+        "skills": ["Linux", "Networking", "Disaster Recovery"]
     }
 ]
