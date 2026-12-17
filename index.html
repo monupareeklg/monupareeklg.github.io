@@ -313,7 +313,7 @@
             inset: 0;
             z-index: 1;
             pointer-events: none;
-            background: radial-gradient(ellipse at 30% 60%, rgba(8, 8, 10, .0) 0%, rgba(8, 8, 10, .75) 70%), linear-gradient(to top, var(--bg) 0%, transparent 35%);
+            background: radial-gradient(ellipse at 70% 50%, rgba(8, 8, 10, 0) 0%, rgba(8, 8, 10, .3) 80%), linear-gradient(to top, var(--bg) 0%, transparent 25%);
         }
 
         .hero>* {
@@ -1458,15 +1458,16 @@
                         return true;
                     });
                     x.clearRect(0, 0, W, H);
+                    const gl = x.createRadialGradient(W * .68, H * .5, 0, W * .68, H * .5, W * .4); gl.addColorStop(0, 'rgba(255,138,61,.06)'); gl.addColorStop(1, 'rgba(255,138,61,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
                     // edges
-                    x.lineWidth = 1; x.strokeStyle = 'rgba(236,236,230,.16)';
+                    x.lineWidth = 1; x.strokeStyle = 'rgba(236,236,230,.28)';
                     EDGES.forEach(e => { const A = NODES[e.a], B = NODES[e.b]; x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke(); });
                     // packets
                     packets.forEach(p => {
                         const A = NODES[p.e.a], B = NODES[p.e.b], px = A.x + (B.x - A.x) * p.t, py = A.y + (B.y - A.y) * p.t;
-                        const g = x.createRadialGradient(px, py, 0, px, py, 10); g.addColorStop(0, 'rgba(255,138,61,.55)'); g.addColorStop(1, 'rgba(255,138,61,0)');
-                        x.fillStyle = g; x.beginPath(); x.arc(px, py, 10, 0, 7); x.fill();
-                        x.fillStyle = '#ff8a3d'; x.beginPath(); x.arc(px, py, 2.4, 0, 7); x.fill();
+                        const g = x.createRadialGradient(px, py, 0, px, py, 10); g.addColorStop(0, 'rgba(255,138,61,.7)'); g.addColorStop(1, 'rgba(255,138,61,0)');
+                        x.fillStyle = g; x.beginPath(); x.arc(px, py, 12, 0, 7); x.fill();
+                        x.fillStyle = '#ff8a3d'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill();
                     });
                     // nodes
                     x.font = (W < 600 ? 8 : 10) + 'px JetBrains Mono, monospace'; x.textAlign = 'center';
@@ -1475,10 +1476,10 @@
                         n.glow = Math.max(hov ? .9 : 0, n.glow - dt / 700);
                         const r = 6, l = n.x - n.w / 2, t = n.y - n.h / 2;
                         x.beginPath(); x.roundRect ? x.roundRect(l, t, n.w, n.h, r) : x.rect(l, t, n.w, n.h);
-                        x.fillStyle = '#0b0b0d'; x.fill();
+                        x.fillStyle = '#131317'; x.fill();
                         x.fillStyle = `rgba(255,138,61,${n.glow * .16})`; x.fill();
-                        x.strokeStyle = `rgba(${236 + n.glow * 19},${236 - n.glow * 98},${230 - n.glow * 169},${.3 + n.glow * .55})`; x.stroke();
-                        x.fillStyle = `rgba(236,236,230,${.62 + n.glow * .35})`; x.fillText(n.label, n.x, n.y + 3.5);
+                        x.strokeStyle = `rgba(${236 + n.glow * 19},${236 - n.glow * 98},${230 - n.glow * 169},${.5 + n.glow * .5})`; x.stroke();
+                        x.fillStyle = `rgba(236,236,230,${.85 + n.glow * .15})`; x.fillText(n.label, n.x, n.y + 3.5);
                     });
                 }
                 requestAnimationFrame(frame);
