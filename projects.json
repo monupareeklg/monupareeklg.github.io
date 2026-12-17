@@ -1,8 +1,31 @@
 [
     {
+        "name": "Intelligent Load Balancer",
+        "status": "Open source",
+        "description": "Intelligent load balancer for multi-API management, built as a backend assignment.",
+        "skills": [
+            "JavaScript",
+            "Node.js",
+            "Load Balancing"
+        ],
+        "url": "https://github.com/monupareeklg/wasserstoff-BackendTask.",
+        "visual": "balancer"
+    },
+    {
+        "name": "schema-explorer",
+        "status": "Open source",
+        "description": "A local developer tool for exploring, comparing and testing MySQL database schemas, without touching your live database.",
+        "skills": [
+            "MySQL",
+            "Developer Tools"
+        ],
+        "url": "https://github.com/monupareeklg/schema-explorer",
+        "visual": "schema"
+    },
+    {
         "name": "Scalable Trading Exchange",
         "status": "In development",
-        "description": "Event-driven exchange on KafkaJS, Redis and PostgreSQL, with an in-memory matching engine, a Socket.io order-event layer and a React and Vite frontend.",
+        "description": "Event-driven system on KafkaJS, Redis and PostgreSQL, with an in-memory matching engine, a Socket.io event layer and a React and Vite frontend. In development.",
         "skills": [
             "Kafka",
             "Redis",
@@ -26,28 +49,5 @@
         ],
         "url": "https://www.npmjs.com/package/trade-data-generator",
         "visual": "candles"
-    },
-    {
-        "name": "schema-explorer",
-        "status": "Open source",
-        "description": "A local developer tool for exploring, comparing and testing MySQL database schemas, without touching your live database.",
-        "skills": [
-            "MySQL",
-            "Developer Tools"
-        ],
-        "url": "https://github.com/monupareeklg/schema-explorer",
-        "visual": "schema"
-    },
-    {
-        "name": "Intelligent Load Balancer",
-        "status": "Open source",
-        "description": "Intelligent load balancer for multi-API management, built as a backend assignment.",
-        "skills": [
-            "JavaScript",
-            "Node.js",
-            "Load Balancing"
-        ],
-        "url": "https://github.com/monupareeklg/wasserstoff-BackendTask.",
-        "visual": "balancer"
     }
 ]

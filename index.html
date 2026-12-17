@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Luv Pareek - Backend Engineer</title>
     <meta name="description"
-        content="Luv (Love) Pareek, backend engineer in Jaipur. Trading systems, Node.js, Python, Kafka, Redis.">
+        content="Luv (Love) Pareek, backend engineer in Jaipur. System design, distributed systems, Node.js, Python, Kafka, Redis.">
     <meta name="theme-color" content="#08080a">
     <link rel="shortcut icon" href="luvicon.png" type="image/x-icon">
     <meta property="og:title" content="Luv Pareek - Backend Engineer">
-    <meta property="og:description" content="I build the engines behind trading platforms.">
+    <meta property="og:description" content="I design backend systems and architecture.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -1000,7 +1000,8 @@
             }
 
             .hero {
-                justify-content: center;
+                justify-content: flex-start;
+                padding-top: 96px;
             }
 
             h1.name {
@@ -1189,7 +1190,7 @@
                 <span class="row" data-split><em>Pareek</em></span>
             </h1>
             <div class="hero-bottom">
-                <p class="tag">Backend engineer. I write the <em>matching engines</em> and order flow behind trading platforms.</p>
+                <p class="tag">Backend engineer. I design the <em>systems and architecture</em> that keep products fast, reliable and scalable.</p>
                 <div class="btns">
                     <a class="btn solid" href="#contact" data-go data-mag>Get in touch &rarr;</a>
                     <a class="btn" href="Love_Pareek_Resume.pdf" target="_blank" data-mag>Resume &darr;</a>
@@ -1203,18 +1204,19 @@
 
         <!-- ABOUT -->
         <section class="sec wrap" id="about">
-            <div class="sec-head mono"><span>(01) About</span><span>Backend / Trading / Infra</span></div>
+            <div class="sec-head mono"><span>(01) About</span><span>Backend / Architecture / Infra</span></div>
             <p class="about-text" id="aboutText">I'm a backend engineer with six years in infrastructure and software.
-                Most of it spent building a crypto and multi-asset trading platform: the matching engine, real-time
-                order flow, wallets and KYC.</p>
+                I design and build the systems behind products: event-driven services, queues, real-time APIs and the
+                data layer underneath them.</p>
             <p class="about-sub">
-                Day to day I work in Node.js and Python, with Kafka, Redis and PostgreSQL, deployed on AWS ECS. I've led
-                a small team, set up code review and CI/CD, and published an npm package,
+                I work mainly in Node.js and Python, with Kafka, Redis and PostgreSQL, deployed on AWS ECS. A lot of that
+                has been high-throughput, high-concurrency work, including a multi-asset exchange platform. I've also led a
+                small team, set up code review and CI/CD, and published an npm package,
                 <a href="https://www.npmjs.com/package/trade-data-generator" target="_blank">trade-data-generator</a>.
             </p>
             <div class="stats" id="stats">
                 <div class="stat"><b><i data-n="6">0</i><sup>+</sup></b><span class="mono">years in tech</span></div>
-                <div class="stat"><b><i data-n="1000">0</i><sup>s</sup></b><span class="mono">orders/sec &middot; Technoloader exchange</span>
+                <div class="stat"><b><i data-n="1000">0</i><sup>s</sup></b><span class="mono">concurrent users &middot; Technoloader</span>
                 </div>
                 <div class="stat"><b><i data-n="2">0</i><sup>M</sup></b><span class="mono">events/day, sub-second queries &middot; MemeChat</span>
                 </div>
@@ -1411,63 +1413,75 @@
                 mb.textContent = o ? 'Close' : 'Menu'; mb.setAttribute('aria-expanded', o);
             });
 
-            /* ---------- market canvas (the hero background) ---------- */
-            (function market() {
+            /* ---------- system diagram (hero background): requests flowing through services ---------- */
+            (function arch() {
                 const c = $('#market'), x = c.getContext('2d');
-                let W, H, dpr, mx = -1, my = -1, visible = true;
-                const N = 150, pts = []; let p = 100;
-                for (let i = 0; i < N; i++) { p += (Math.random() - .48) * 1.4; pts.push(p); }
-                let lo = Math.min(...pts), hi = Math.max(...pts), last = performance.now(), frac = 0;
-                const book = Array.from({ length: 26 }, () => ({ v: Math.random(), t: Math.random() }));
-                function size() { dpr = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+                let W, H, dpr, mx = -1, my = -1, visible = true, last = performance.now(), spawn = 0;
+                const NODES = [
+                    ['client', 0, .5], ['gateway', .17, .5], ['auth', .36, .06], ['service', .36, .5], ['cache', .36, .94],
+                    ['queue', .58, .26], ['worker', .79, .26], ['database', 1, .66], ['analytics', 1, .06]
+                ].map(([label, fx, fy]) => ({ label, fx, fy, glow: 0, x: 0, y: 0, w: 0, h: 0 }));
+                const id = l => NODES.findIndex(n => n.label === l);
+                const EDGES = [['client', 'gateway'], ['gateway', 'auth'], ['gateway', 'service'], ['service', 'cache'], ['service', 'queue'],
+                ['queue', 'worker'], ['worker', 'database'], ['service', 'database'], ['worker', 'analytics']].map(([a, b]) => ({ a: id(a), b: id(b) }));
+                const out = i => EDGES.filter(e => e.a === i);
+                let packets = [];
+                function size() {
+                    dpr = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight;
+                    c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    const small = W < 600;
+                    const x0 = small ? W * .06 : W * .43, x1 = small ? W * .94 : W * .94;
+                    const y0 = small ? H * .68 : H * .2, y1 = small ? H * .95 : H * .82;
+                    const nw = small ? 46 : Math.min(84, (x1 - x0) * .15), nh = small ? 20 : 28;
+                    NODES.forEach(n => { n.w = nw; n.h = nh; n.x = x0 + nw / 2 + n.fx * (x1 - x0 - nw); n.y = y0 + nh / 2 + n.fy * (y1 - y0 - nh); });
+                }
                 size(); addEventListener('resize', size);
                 $('#home').addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
                 $('#home').addEventListener('pointerleave', () => { mx = my = -1; });
                 new IntersectionObserver(en => visible = en[0].isIntersecting).observe(c);
-                const price = v => (v * 412.37 / 100).toFixed(2);
+                const emit = (e) => { if (packets.length < 40) packets.push({ e, t: 0 }); };
                 function frame(now) {
                     requestAnimationFrame(frame);
                     if (!visible) return;
-                    const dt = now - last; last = now; frac += dt / 140;
-                    while (frac >= 1) { frac -= 1; p += (Math.random() - .485) * 1.6; pts.push(p); pts.shift(); }
-                    const tlo = Math.min(...pts), thi = Math.max(...pts);
-                    lo += (tlo - lo) * .05; hi += (thi - hi) * .05;
-                    const small = W < 600, top = H * (small ? .7 : .32), bot = H * (small ? .95 : .78), bw = small ? 70 : 110;
-                    const cw = W - bw, dx = cw / (N - 2);
-                    const Y = v => bot - (v - lo) / (hi - lo || 1) * (bot - top);
-                    x.clearRect(0, 0, W, H);
-                    x.lineWidth = 1; x.font = '10px JetBrains Mono, monospace';
-                    for (let i = 0; i <= 6; i++) { const y = top + (bot - top) * i / 6; x.strokeStyle = 'rgba(255,255,255,.035)'; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
-                    // area + line
-                    x.beginPath();
-                    pts.forEach((v, i) => { const X = i * dx - frac * dx; i ? x.lineTo(X, Y(v)) : x.moveTo(X, Y(v)); });
-                    const lx = (N - 1) * dx - frac * dx, ly = Y(pts[N - 1]);
-                    const g = x.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(255,138,61,.12)'); g.addColorStop(1, 'rgba(255,138,61,0)');
-                    x.strokeStyle = 'rgba(255,138,61,.75)'; x.lineWidth = 1.5; x.stroke();
-                    x.lineTo(lx, H); x.lineTo(-dx, H); x.closePath(); x.fillStyle = g; x.fill();
-                    // last price
-                    const pulse = 3 + Math.sin(now / 250) * 1.5;
-                    x.fillStyle = '#ff8a3d'; x.beginPath(); x.arc(lx, ly, pulse, 0, 7); x.fill();
-                    x.strokeStyle = 'rgba(255,138,61,.35)'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(0, ly); x.lineTo(W, ly); x.stroke(); x.setLineDash([]);
-                    x.fillStyle = '#ff8a3d'; x.fillRect(W - 62, ly - 9, 62, 18); x.fillStyle = '#000'; x.fillText(price(pts[N - 1]), W - 56, ly + 3);
-                    // order book
-                    const rows = book.length, rh = (bot - top) / rows;
-                    book.forEach((b, i) => {
-                        if (Math.random() < .06) b.t = Math.random();
-                        b.v += (b.t - b.v) * .08;
-                        const ask = (top + i * rh) < ly, w = (.15 + b.v * .85) * (bw - 18);
-                        x.fillStyle = ask ? 'rgba(120,150,255,.2)' : 'rgba(255,138,61,.18)';
-                        x.fillRect(W - 76 - w + 14, top + i * rh + 1, w, rh - 2);
+                    const dt = Math.min(now - last, 60); last = now;
+                    if (!reduce) { spawn += dt; if (spawn > 650) { spawn = 0; emit(EDGES[0]); } }
+                    // advance packets
+                    packets = packets.filter(p => {
+                        const A = NODES[p.e.a], B = NODES[p.e.b], len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+                        p.t += dt / 1000 * 150 / len;
+                        if (p.t >= 1) {
+                            B.glow = 1;
+                            const o = out(p.e.b);
+                            if (o.length) { const pick = o.length === 1 ? o : o.filter(() => Math.random() < .6); (pick.length ? pick : [o[0]]).forEach(emit); }
+                            return false;
+                        }
+                        return true;
                     });
-                    // crosshair
-                    if (mx >= 0) {
-                        x.strokeStyle = 'rgba(236,236,230,.25)'; x.setLineDash([2, 4]);
-                        x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, H); x.moveTo(0, my); x.lineTo(W, my); x.stroke(); x.setLineDash([]);
-                        const pv = lo + (bot - my) / (bot - top) * (hi - lo);
-                        x.fillStyle = '#ecece6'; x.fillRect(W - 62, my - 9, 62, 18); x.fillStyle = '#000'; x.fillText(price(pv), W - 56, my + 3);
-                    }
+                    x.clearRect(0, 0, W, H);
+                    // edges
+                    x.lineWidth = 1; x.strokeStyle = 'rgba(236,236,230,.16)';
+                    EDGES.forEach(e => { const A = NODES[e.a], B = NODES[e.b]; x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke(); });
+                    // packets
+                    packets.forEach(p => {
+                        const A = NODES[p.e.a], B = NODES[p.e.b], px = A.x + (B.x - A.x) * p.t, py = A.y + (B.y - A.y) * p.t;
+                        const g = x.createRadialGradient(px, py, 0, px, py, 10); g.addColorStop(0, 'rgba(255,138,61,.55)'); g.addColorStop(1, 'rgba(255,138,61,0)');
+                        x.fillStyle = g; x.beginPath(); x.arc(px, py, 10, 0, 7); x.fill();
+                        x.fillStyle = '#ff8a3d'; x.beginPath(); x.arc(px, py, 2.4, 0, 7); x.fill();
+                    });
+                    // nodes
+                    x.font = (W < 600 ? 8 : 10) + 'px JetBrains Mono, monospace'; x.textAlign = 'center';
+                    NODES.forEach(n => {
+                        const hov = mx >= n.x - n.w / 2 && mx <= n.x + n.w / 2 && my >= n.y - n.h / 2 && my <= n.y + n.h / 2;
+                        n.glow = Math.max(hov ? .9 : 0, n.glow - dt / 700);
+                        const r = 6, l = n.x - n.w / 2, t = n.y - n.h / 2;
+                        x.beginPath(); x.roundRect ? x.roundRect(l, t, n.w, n.h, r) : x.rect(l, t, n.w, n.h);
+                        x.fillStyle = '#0b0b0d'; x.fill();
+                        x.fillStyle = `rgba(255,138,61,${n.glow * .16})`; x.fill();
+                        x.strokeStyle = `rgba(${236 + n.glow * 19},${236 - n.glow * 98},${230 - n.glow * 169},${.3 + n.glow * .55})`; x.stroke();
+                        x.fillStyle = `rgba(236,236,230,${.62 + n.glow * .35})`; x.fillText(n.label, n.x, n.y + 3.5);
+                    });
                 }
-                if (reduce) { frac = 0; last = performance.now(); } requestAnimationFrame(frame);
+                requestAnimationFrame(frame);
             })();
 
             if (!hasGsap || reduce) {
